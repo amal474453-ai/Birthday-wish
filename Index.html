@@ -1,1 +1,472 @@
 
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Wish for Afna Jasmine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Theme CSS Variables (updated dynamically via JS) */
+    :root {
+      --bg-primary: #14080c;
+      --bg-secondary: #220d15;
+      --surface: rgba(38, 15, 25, 0.72);
+      --surface-strong: rgba(48, 19, 31, 0.92);
+      --border: rgba(244, 194, 168, 0.22);
+      --accent: #e58c9b;
+      --accent-2: #e7c27d;
+      --text-primary: #fdf4f0;
+      --text-muted: #d8b8be;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 10%, var(--bg-secondary), var(--bg-primary) 70%);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Continuous falling particle canvas behind all pages */
+    #falling-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #1b0910;
+      font-weight: 600;
+      border-radius: 9999px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+    }
+
+    .btn-accent:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 9999px;
+      transition: background 0.18s ease, transform 0.16s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      background: rgba(12, 4, 8, 0.55);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 0.95rem;
+      padding: 0.78rem 0.95rem;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(231, 194, 125, 0.16);
+    }
+
+    /* Page transitions */
+    .page-panel {
+      display: none;
+      animation: pageFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-panel.active {
+      display: block;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Photo frame styles */
+    .frame-polaroid {
+      background: #f8f2ec;
+      color: #261218;
+      padding: 0.85rem 0.85rem 2.3rem 0.85rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55);
+      transform: rotate(-1.2deg);
+    }
+
+    .frame-glow {
+      padding: 0.55rem;
+      border-radius: 1.35rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 40px rgba(229, 140, 155, 0.35);
+    }
+
+    .frame-moody {
+      padding: 0.45rem;
+      border-radius: 1.25rem;
+      border: 1px solid var(--border);
+      background: rgba(15, 5, 10, 0.8);
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7), 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Realistic Cat Kiss Animation */
+    .cat-stage {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 310px;
+      margin: 0 auto;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(229, 140, 155, 0.22), rgba(14, 5, 10, 0.92) 78%);
+      border: 1px solid var(--border);
+    }
+
+    .cat-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .cat-lean {
+      transform-origin: 220px 260px;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cat-lean.kissing {
+      transform: translate(12px, -10px) scale(1.06) rotate(-2deg);
+    }
+
+    .cat-blush {
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .cat-blush.active {
+      opacity: 0.85;
+    }
+
+    @keyframes heartPop {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.3);
+      }
+      25% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx, 40px), var(--ty, -120px)) scale(1.35) rotate(var(--rot, 18deg));
+      }
+    }
+
+    .kiss-heart {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.65rem;
+      filter: drop-shadow(0 4px 10px rgba(229, 140, 155, 0.6));
+      animation: heartPop 1.6s ease-out forwards;
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 5.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 194, 168, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Continuous Falling Effect Canvas (Page 1 -> Page 5) -->
+  <canvas id="falling-canvas"></canvas>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="glass-card px-4 py-2.5 text-sm font-medium text-center max-w-[90vw]" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-black/35 border-b border-white/10">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-xl" aria-hidden="true">🌹</span>
+          <div class="truncate">
+            <p id="header-title" class="font-serif-display text-lg sm:text-xl font-semibold leading-tight truncate">
+              For Afna Jasmine
+            </p>
+            <p id="header-subtitle" class="text-[11px] text-[var(--text-muted)] truncate">
+              From Amal • 5-Page Birthday Wish
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btn-mode-toggle" type="button" class="btn-ghost px-3 py-1.5 text-xs font-medium" title="Switch between Edit Mode and Partner Preview">
+            Partner View
+          </button>
+          <button id="btn-sound-toggle" type="button" class="btn-ghost px-2.5 py-1.5 text-xs font-medium" title="Toggle UI & Kiss Sound Effects">
+            🔊 SFX
+          </button>
+          <button id="btn-quick-customize" type="button" class="btn-ghost px-2.5 py-1.5 text-xs font-medium" title="Jump to Theme & Audio">
+            🎛️
+          </button>
+        </div>
+      </div>
+
+      <!-- Top 5-Page Stepper -->
+      <nav aria-label="Birthday pages" class="max-w-4xl mx-auto px-3 pb-2.5">
+        <div id="stepper" class="grid grid-cols-5 gap-1.5">
+          <button type="button" data-page="1" class="step-btn py-1.5 px-1 rounded-xl text-[11px] sm:text-xs font-medium border border-white/10 transition">1. Details</button>
+          <button type="button" data-page="2" class="step-btn py-1.5 px-1 rounded-xl text-[11px] sm:text-xs font-medium border border-white/10 transition">2. Photo</button>
+          <button type="button" data-page="3" class="step-btn py-1.5 px-1 rounded-xl text-[11px] sm:text-xs font-medium border border-white/10 transition">3. Song & Letter</button>
+          <button type="button" data-page="4" class="step-btn py-1.5 px-1 rounded-xl text-[11px] sm:text-xs font-medium border border-white/10 transition">4. Cat Kiss</button>
+          <button type="button" data-page="5" class="step-btn py-1.5 px-1 rounded-xl text-[11px] sm:text-xs font-medium border border-white/10 transition">5. Topics & Send</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+      <!-- ==================== PAGE 1: NAMES & DETAILS ==================== -->
+      <section id="page-1" class="page-panel active space-y-6">
+        <div class="glass-card p-6 sm:p-8">
+          <div class="text-center max-w-xl mx-auto mb-7">
+            <p class="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)] mb-2">Page 1 of 5 • Beginning</p>
+            <h1 class="font-serif-display text-3xl sm:text-5xl font-semibold leading-tight">
+              Happy Birthday, <span id="hero-partner-name" class="italic text-[var(--accent)]">Afna Jasmine</span>
+            </h1>
+            <p id="hero-note" class="mt-3 text-sm sm:text-base text-[var(--text-muted)]">
+              Every petal falling across these five pages carries a piece of my heart from Amal.
+            </p>
+          </div>
+
+          <div class="edit-only grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-sender">Your Name (Sender)</label>
+              <input id="input-sender" type="text" class="field-input" placeholder="Amal" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-partner">Partner's Name</label>
+              <input id="input-partner" type="text" class="field-input" placeholder="Afna Jasmine" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-date">Birthday Date / Occasion</label>
+              <input id="input-date" type="text" class="field-input" placeholder="December 29" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="select-theme">Romantic Theme</label>
+              <select id="select-theme" class="field-select">
+                <option value="rose-gold">Moody Rose & Gold</option>
+                <option value="burgundy-velvet">Burgundy Velvet & Champagne</option>
+                <option value="forest-moonlight">Forest Moonlight & Pearl</option>
+                <option value="midnight-plum">Midnight Plum & Blossom</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="select-falling">Falling Effect (Pages 1–5)</label>
+              <select id="select-falling" class="field-select">
+                <option value="petals">Rose Petals</option>
+                <option value="hearts">Floating Hearts</option>
+                <option value="sparkles">Golden Sparkles</option>
+                <option value="stars">Starlight Dust</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-falling-density">Falling Density</label>
+              <input id="input-falling-density" type="range" min="10" max="90" value="42" class="w-full accent-[var(--accent)] mt-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-tagline">Opening Feeling / Tagline</label>
+              <input id="input-tagline" type="text" class="field-input" placeholder="Every petal falling across these five pages carries a piece of my heart." />
+            </div>
+          </div>
+
+          <!-- Partner View Summary Card -->
+          <div class="partner-only hidden mt-4 p-5 rounded-2xl bg-black/25 border border-white/10 text-center space-y-2">
+            <p class="text-xs uppercase tracking-widest text-[var(--accent-2)]" id="partner-date-badge">Birthday Wish</p>
+            <p class="font-serif-display text-2xl italic" id="partner-dedication">Made with love by Amal</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: PHOTO MEMORY ==================== -->
+      <section id="page-2" class="page-panel space-y-6">
+        <div class="glass-card p-6 sm:p-8">
+          <div class="text-center mb-6">
+            <p class="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)] mb-1">Page 2 of 5 • Memory</p>
+            <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold">A Frame of Us</h2>
+          </div>
+
+          <div class="max-w-md mx-auto">
+            <div id="photo-frame-wrapper" class="frame-polaroid transition-all duration-300">
+              <div class="aspect-[4/5] w-full overflow-hidden rounded-md bg-black/40 flex items-center justify-center">
+                <img
+                  id="photo-preview"
+                  src="https://placehold.co/800x1000/2b111b/f5d6c6?text=Afna+%26+Amal%0AAdd+Your+Photo"
+                  alt="Memory with partner"
+                  class="w-full h-full object-cover"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x1000/2b111b/f5d6c6?text=Photo+Unavailable';"
+                />
+              </div>
+              <p id="photo-caption-display" class="mt-3 text-center font-serif-display italic text-lg sm:text-xl text-[#261218]">
+                My favorite view in every universe.
+              </p>
+            </div>
+          </div>
+
+          <div class="edit-only mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-photo-file">Upload Photo (Device)</label>
+              <input id="input-photo-file" type="file" accept="image/*" class="field-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[var(--accent)] file:text-[#1b0910] file:font-semibold" />
+              <p class="text-[11px] text-[var(--text-muted)] mt-1">Note: Large uploaded photos stay in this browser; for URL sharing, use a direct image URL if possible.</p>
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-photo-url">Or Paste Photo URL</label>
+              <input id="input-photo-url" type="url" class="field-input" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="select-photo-frame">Frame Style</label>
+              <select id="select-photo-frame" class="field-select">
+                <option value="polaroid">Polaroid Classic</option>
+                <option value="glow">Soft Rose-Gold Glow</option>
+                <option value="moody">Moody Gallery</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-photo-caption">Photo Caption</label>
+              <input id="input-photo-caption" type="text" class="field-input" placeholder="My favorite view in every universe." />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: SONG & LETTER ==================== -->
+      <section id="page-3" class="page-panel space-y-6">
+        <div class="glass-card p-6 sm:p-8">
+          <div class="text-center mb-6">
+            <p class="text-xs uppercase tracking-[0.25em] text-[var(--accent-2)] mb-1">Page 3 of 5 • Melody & Letter</p>
+            <h2 class="font-serif-display text-3xl sm:text-4xl font-semibold">Our Song & My Letter</h2>
+          </div>
+
+          <!-- Custom Audio Player Card -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-black/30 border border-white/10 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p id="song-title-display" class="font-serif-display text-2xl font-semibold truncate">Golden Hour Serenade</p>
+                <p id="song-artist-display" class="text-xs text-[var(--text-muted)] truncate">Dedicated to Afna Jasmine</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-audio-play" type="button" class="btn-accent px-5 py-2 text-sm">▶ Play</button>
+                <button id="btn-audio-loop" type="button" class="btn-ghost px-3 py-2 text-xs">🔁 Loop: On</button>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-center gap-3">
+              <span class="text-xs text-[var(--text-muted)]">Vol</span>
+              <input id="input-audio-volume" type="range" min="0" max="1" step="0.02" value="0.75" class="flex-1 accent-[var(--accent-2)]" />
+              <span id="audio-status-label" class="text-[11px] text-[var(--accent-2)]">Ambient Synth Ready</span>
+            </div>
+            <audio id="custom-audio-el" preload="metadata"></audio>
+          </div>
+
+          <!-- Letter Display -->
+          <div class="p-6 sm:p-8 rounded-2xl bg-black/25 border border-white/10">
+            <p class="font-serif-display italic text-xl text-[var(--accent-2)] mb-3">
+              Dearest <span id="letter-partner-name">Afna Jasmine</span>,
+            </p>
+            <div id="letter-display" class="font-serif-display text-xl sm:text-2xl leading-relaxed whitespace-pre-line text-[var(--text-primary)]"></div>
+            <p class="mt-6 font-serif-display italic text-xl text-right text-[var(--accent)]">
+              Forever yours, <span id="letter-sender-name">Amal</span>
+            </p>
+          </div>
+
+          <!-- Custom Song & Letter Controls -->
+          <div class="edit-only mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-song-title">Song Title</label>
+              <input id="input-song-title" type="text" class="field-input" placeholder="Song title" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-song-artist">Artist / Note</label>
+              <input id="input-song-artist" type="text" class="field-input" placeholder="Artist or dedication" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-[var(--text-muted)] mb-1.5" for="input-audio-file">Upload Custom Audio (MP3/WAV/OGG)</label>
+              <input id="input-audio-file" type="file" accept="audio/*" class="field-input text-xs file:mr-3 
